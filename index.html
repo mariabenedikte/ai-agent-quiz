@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agent Challenge Quiz</title>
+
+  <style>
+    /* 
+      DESIGNDELEN
+      Her styrer vi farver, layout og hvordan quizzen ser ud på mobil og computer.
+    */
+
+    :root {
+      --deep-green: #637A73;
+      --light-greenblue: #A4C1AD;
+      --fresh-green: #7EC242;
+      --dark-green: #29443C;
+      --cream: #F6F8F3;
+      --white: #FFFFFF;
+      --soft-shadow: 0 18px 45px rgba(41, 68, 60, 0.16);
+      --radius-large: 28px;
+      --radius-medium: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--dark-green);
+      background:
+        radial-gradient(circle at top left, rgba(164, 193, 173, 0.55), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(126, 194, 66, 0.18), transparent 30%),
+        var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .quiz-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(99, 122, 115, 0.16);
+      border-radius: var(--radius-large);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 18px 22px;
+      background: linear-gradient(135deg, var(--dark-green), var(--deep-green));
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 750;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--fresh-green);
+      display: grid;
+      place-items: center;
+      color: var(--dark-green);
+      font-weight: 900;
+    }
+
+    .tag {
+      font-size: 0.9rem;
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .content {
+      padding: clamp(24px, 5vw, 48px);
+    }
+
+    .eyebrow {
+      color: var(--deep-green);
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--dark-green);
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      max-width: 760px;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 4vw, 2.4rem);
+      letter-spacing: -0.03em;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 14px 0 0;
+      max-width: 740px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: rgba(41, 68, 60, 0.84);
+      margin-top: 18px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(126, 194, 66, 0.45);
+      outline-offset: 3px;
+    }
+
+    .primary-button {
+      background: var(--fresh-green);
+      color: var(--dark-green);
+      box-shadow: 0 10px 24px rgba(126, 194, 66, 0.25);
+    }
+
+    .primary-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(126, 194, 66, 0.32);
+    }
+
+    .secondary-button {
+      background: rgba(164, 193, 173, 0.28);
+      color: var(--dark-green);
+      border: 1px solid rgba(99, 122, 115, 0.18);
+    }
+
+    .secondary-button:hover {
+      transform: translateY(-1px);
+      background: rgba(164, 193, 173, 0.42);
+    }
+
+    .progress-wrap {
+      margin-bottom: 28px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      color: rgba(41, 68, 60, 0.72);
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: rgba(164, 193, 173, 0.35);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--deep-green), var(--fresh-green));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      background: rgba(164, 193, 173, 0.14);
+      border: 1px solid rgba(99, 122, 115, 0.14);
+      border-radius: var(--radius-medium);
+      padding: clamp(18px, 4vw, 28px);
+    }
+
+    .question-category {
+      color: var(--deep-green);
+      font-weight: 800;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .option-button {
+      width: 100%;
+      border-radius: 18px;
+      text-align: left;
+      background: var(--white);
+      color: var(--dark-green);
+      border: 1px solid rgba(99, 122, 115, 0.18);
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(41, 68, 60, 0.06);
+      font-weight: 650;
+    }
+
+    .option-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(126, 194, 66, 0.8);
+      box-shadow: 0 12px 24px rgba(41, 68, 60, 0.1);
+    }
+
+    .option-button:disabled {
+      cursor: default;
+    }
+
+    .option-button.selected-best {
+      background: rgba(126, 194, 66, 0.16);
+      border-color: var(--fresh-green);
+    }
+
+    .option-button.selected-medium {
+      background: rgba(164, 193, 173, 0.28);
+      border-color: var(--deep-green);
+    }
+
+    .option-button.selected-low {
+      background: rgba(99, 122, 115, 0.11);
+      border-color: rgba(99, 122, 115, 0.35);
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: var(--radius-medium);
+      border: 1px solid rgba(99, 122, 115, 0.14);
+      background: var(--white);
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .feedback.best {
+      border-color: rgba(126, 194, 66, 0.65);
+      background: rgba(126, 194, 66, 0.12);
+    }
+
+    .feedback.medium {
+      border-color: rgba(164, 193, 173, 0.8);
+      background: rgba(164, 193, 173, 0.2);
+    }
+
+    .feedback.low {
+      border-color: rgba(99, 122, 115, 0.24);
+      background: rgba(99, 122, 115, 0.08);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 22px;
+      margin-top: 26px;
+    }
+
+    .result-panel {
+      border-radius: var(--radius-medium);
+      padding: 22px;
+      background: rgba(164, 193, 173, 0.16);
+      border: 1px solid rgba(99, 122, 115, 0.15);
+    }
+
+    .score-number {
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1;
+      font-weight: 900;
+      color: var(--dark-green);
+      letter-spacing: -0.06em;
+      margin-top: 8px;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--dark-green);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-weight: 800;
+      margin-top: 16px;
+    }
+
+    .recommendations {
+      margin: 14px 0 0;
+      padding-left: 20px;
+    }
+
+    .recommendations li {
+      margin-bottom: 10px;
+    }
+
+    .prompt-box {
+      margin-top: 24px;
+      border-radius: var(--radius-medium);
+      padding: 20px;
+      background: var(--dark-green);
+      color: var(--white);
+    }
+
+    .prompt-box h3 {
+      color: var(--white);
+    }
+
+    textarea {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      padding: 16px;
+      font: inherit;
+      color: var(--dark-green);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .copy-status {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .small-note {
+      color: rgba(41, 68, 60, 0.72);
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 14px;
+        align-items: flex-start;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .content {
+        padding: 24px 18px;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .button-row {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <section class="quiz-card" aria-live="polite">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">FS</div>
+          <div>Futurescouts Premium</div>
+        </div>
+        <div class="tag">AI Agent Challenge</div>
+      </header>
+
+      <!-- STARTSKÆRMEN -->
+      <section id="startScreen" class="content">
+        <div class="eyebrow">Dag 7 · Quiz-agent</div>
+        <h1>Hvor agentisk arbejder du egentlig med AI?</h1>
+        <p class="lead">
+          Denne lille quiz tester ikke kun, hvad du kan huske fra challengen.
+          Den hjælper dig også med at se, hvordan du kan bruge AI mere praktisk,
+          mere bevidst og mere menneskeligt i din hverdag.
+        </p>
+        <p class="small-note">
+          Du får 8 spørgsmål. Hvert svar giver 0, 1 eller 2 point.
+          Til sidst får du dit niveau, tre anbefalinger og en personlig prompt,
+          du kan kopiere direkte ind i ChatGPT.
+        </p>
+
+        <div class="button-row">
+          <button class="primary-button" id="startButton">Start quizzen</button>
+        </div>
+      </section>
+
+      <!-- QUIZSKÆRMEN -->
+      <section id="quizScreen" class="content hidden">
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span id="progressText">Spørgsmål 1 af 8</span>
+            <span id="scoreText">0 point</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <div class="question-category" id="questionCategory"></div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <div id="feedbackBox" class="feedback hidden"></div>
+
+        <div class="button-row">
+          <button class="primary-button hidden" id="nextButton">Næste spørgsmål</button>
+        </div>
+      </section>
+
+      <!-- RESULTATSKÆRMEN -->
+      <section id="resultScreen" class="content hidden">
+        <div class="eyebrow">Dit resultat</div>
+        <h2 id="resultHeadline">Du er på vej</h2>
+        <p class="lead" id="resultIntro"></p>
+
+        <div class="result-grid">
+          <div class="result-panel">
+            <h3>Din score</h3>
+            <div class="score-number" id="finalScore">0 / 16</div>
+            <div class="level-badge" id="levelBadge">Niveau</div>
+          </div>
+
+          <div class="result-panel">
+            <h3>Dine tre næste skridt</h3>
+            <ol class="recommendations" id="recommendationsList"></ol>
+          </div>
+        </div>
+
+        <div class="prompt-box">
+          <h3>Din personlige prompt til ChatGPT</h3>
+          <p>
+            Kopiér prompten herunder, og brug den som næste skridt efter quizzen.
+          </p>
+          <textarea id="personalPrompt" readonly></textarea>
+
+          <div class="button-row">
+            <button class="primary-button" id="copyPromptButton">Kopiér prompt</button>
+            <button class="secondary-button" id="restartButton">Start forfra</button>
+          </div>
+
+          <div class="copy-status" id="copyStatus"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    /*
+      DATADELEN
+      Her ligger alle spørgsmål, svarmuligheder, point og feedback.
+      2 point = bedste svar
+      1 point = næsten godt svar
+      0 point = mindst hensigtsmæssigt svar
+    */
+
+    const quizData = [
+      {
+        category: "Dag 1 · AI-billeder og grafikker",
+        question: "Hvad er den mest agentiske måde at arbejde med AI-billeder på?",
+        options: [
+          {
+            text: "Jeg beder AI lave et flot billede og bruger det første resultat med det samme.",
+            points: 0,
+            feedback: "Det kan være hurtigt, men det giver dig ikke ret meget styring. Du risikerer, at billedet bliver pænt uden at være præcist."
+          },
+          {
+            text: "Jeg starter med en tydelig idé, får AI til at lave en prompt, vurderer resultatet og justerer i flere runder.",
+            points: 2,
+            feedback: "Ja. Det er en god arbejdsform, fordi du både bruger AI som medskaber og beholder din egen dømmekraft undervejs."
+          },
+          {
+            text: "Jeg skriver en meget lang prompt med alle detaljer på én gang og håber, at AI rammer rigtigt.",
+            points: 1,
+            feedback: "Det kan godt virke, men ofte er det bedre at arbejde i små runder. Så kan du se, hvad der virker, og justere mere roligt."
+          }
+        ]
+      },
+      {
+        category: "Dag 2 · Claude Cowork og konkurrentanalyse",
+        question: "Hvorfor giver det mening at bruge Claude Cowork til en konkurrentanalyse?",
+        options: [
+          {
+            text: "Fordi AI kan lave analysen helt færdig, uden at jeg behøver kigge på den.",
+            points: 0,
+            feedback: "Her bliver AI for meget autopilot. En konkurrentanalyse kræver stadig, at du vurderer kilder, vinkler og relevans."
+          },
+          {
+            text: "Fordi AI kan hjælpe med at indsamle, strukturere og sammenligne information, som jeg bagefter vurderer.",
+            points: 2,
+            feedback: "Præcis. AI er stærk som arbejdsrum og analysehjælper, men det er stadig dig, der læser med og træffer beslutningerne."
+          },
+          {
+            text: "Fordi AI altid ved, hvem mine vigtigste konkurrenter er.",
+            points: 1,
+            feedback: "AI kan give gode bud, men den kender ikke nødvendigvis dit marked, din position eller dine kunder. Den skal have kontekst."
+          }
+        ]
+      },
+      {
+        category: "Dag 3 · Personligt Advisory Board",
+        question: "Hvad er den største styrke ved et personligt Advisory Board i ChatGPT?",
+        options: [
+          {
+            text: "At jeg kan få flere perspektiver på en beslutning, før jeg selv vælger retning.",
+            points: 2,
+            feedback: "Ja. Advisory Boardet er stærkt, fordi det kan give dig flere stemmer, spørgsmål og vinkler, uden at tage beslutningen fra dig."
+          },
+          {
+            text: "At jeg kan få kendte eksperter til at bestemme, hvad jeg skal gøre.",
+            points: 0,
+            feedback: "Det lyder fristende, men så flytter du ansvaret væk fra dig selv. Pointen er sparring, ikke blind lydighed."
+          },
+          {
+            text: "At jeg kan bruge det som en kreativ brainstorm, når jeg sidder fast.",
+            points: 1,
+            feedback: "Det er bestemt en god brug. Den stærkeste udgave er dog, når du også beder panelet om at udfordre dig og pege på blinde vinkler."
+          }
+        ]
+      },
+      {
+        category: "Dag 4 · AI som mailassistent",
+        question: "Hvad er den bedste rollefordeling, når AI hjælper med mails?",
+        options: [
+          {
+            text: "AI læser, vurderer og sender svar, så jeg slipper for mailen helt.",
+            points: 0,
+            feedback: "Det kan hurtigt blive risikabelt. Mails handler ofte om relationer, timing og tone, og der skal et menneske med i løkken."
+          },
+          {
+            text: "AI hjælper med at sortere, opsummere og skrive udkast, mens jeg selv godkender og sender.",
+            points: 2,
+            feedback: "Lige præcis. Det er en stærk og tryg brug af AI, fordi den fjerner friktion, men du bevarer relationen og ansvaret."
+          },
+          {
+            text: "AI skriver alle mails i en mere professionel tone, så de lyder ens.",
+            points: 1,
+            feedback: "Det kan være nyttigt nogle gange, men mails må gerne lyde menneskelige. Den bedste hjælp er ofte mere kontekst og mindre standardtone."
+          }
+        ]
+      },
+      {
+        category: "Dag 5 · Kalender og vigtige mål",
+        question: "Hvad er en god måde at bruge kalenderadgang på i en agentisk arbejdsgang?",
+        options: [
+          {
+            text: "Jeg beder AI finde tid til vigtige mål, foreslå realistiske blokke og tage højde for luft omkring møder.",
+            points: 2,
+            feedback: "Ja. Det er en praktisk og menneskelig brug af AI, fordi kalenderen bliver et sted, hvor dine værdier faktisk får plads."
+          },
+          {
+            text: "Jeg beder AI fylde alle tomme huller i kalenderen med opgaver.",
+            points: 0,
+            feedback: "Det lyder effektivt, men det kan hurtigt skabe en kalender uden åndehuller. En god agent hjælper også med at passe på din energi."
+          },
+          {
+            text: "Jeg beder AI finde én ledig time, når jeg har brug for at nå noget vigtigt.",
+            points: 1,
+            feedback: "Det er et fint første skridt. Den mere agentiske version er at få hjælp til at prioritere, planlægge og skabe gentagelse."
+          }
+        ]
+      },
+      {
+        category: "Dag 6 · Claude Cowork og kontaktark",
+        question: "Hvad er vigtigt, når AI hjælper med at opdatere et kontaktark?",
+        options: [
+          {
+            text: "At AI kan gætte manglende oplysninger, hvis de ikke står tydeligt.",
+            points: 0,
+            feedback: "Gæt er farlige i kontaktarbejde. AI skal hellere markere usikkerhed end udfylde noget, der måske er forkert."
+          },
+          {
+            text: "At AI hjælper med struktur og forslag, mens jeg tjekker usikre felter, før jeg bruger arket.",
+            points: 2,
+            feedback: "Ja. Det er den gode balance: AI kan rydde op og foreslå, men du kontrollerer de data, der betyder noget."
+          },
+          {
+            text: "At AI gør arket pænere, så det ser mere professionelt ud.",
+            points: 1,
+            feedback: "Det er også nyttigt, men værdien ligger især i bedre struktur, færre manuelle gentagelser og tydelig markering af usikkerhed."
+          }
+        ]
+      },
+      {
+        category: "Dag 7 · Byg en quiz-agent",
+        question: "Hvad gør en simpel quiz mere agentisk?",
+        options: [
+          {
+            text: "At den ikke kun giver point, men også feedback, niveau og forslag til næste handling.",
+            points: 2,
+            feedback: "Ja. Så bliver quizzen en lille læringsagent, der hjælper deltageren videre i stedet for bare at måle rigtige og forkerte svar."
+          },
+          {
+            text: "At den har mange spørgsmål og ser teknisk avanceret ud.",
+            points: 1,
+            feedback: "Flere spørgsmål og flot design kan hjælpe, men det gør ikke quizzen agentisk i sig selv. Agentisk værdi handler om hjælp til næste skridt."
+          },
+          {
+            text: "At den kun viser den samlede score til sidst.",
+            points: 0,
+            feedback: "Det er en klassisk quiz. Den agentiske del kommer, når deltageren får feedback og kan handle på resultatet."
+          }
+        ]
+      },
+      {
+        category: "Agentisk mindset",
+        question: "Hvilken sætning rammer bedst den måde, man bør arbejde med AI-agenter på?",
+        options: [
+          {
+            text: "AI skal helst gøre arbejdet for mig, så jeg ikke behøver være involveret.",
+            points: 0,
+            feedback: "Det kan være fristende, men det er ikke den bedste start. Gode AI-arbejdsgange har menneskelig retning, vurdering og ansvar."
+          },
+          {
+            text: "AI kan være en praktisk makker, der hjælper mig fra idé til handling, mens jeg stadig tænker med.",
+            points: 2,
+            feedback: "Ja. Det er kernen i en sund agentisk arbejdsgang: AI hjælper med fremdrift, men mennesket holder kompasset."
+          },
+          {
+            text: "AI er især godt til at spare tid på kedelige opgaver.",
+            points: 1,
+            feedback: "Det er rigtigt, men AI kan mere end tidsbesparelse. Den kan også hjælpe dig med overblik, refleksion og bedre beslutninger."
+          }
+        ]
+      }
+    ];
+
+    /*
+      VARIABLER
+      Her gemmer vi, hvor langt deltageren er i quizzen, og hvor mange point der er samlet.
+    */
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startButton = document.getElementById("startButton");
+    const nextButton = document.getElementById("nextButton");
+    const restartButton = document.getElementById("restartButton");
+    const copyPromptButton = document.getElementById("copyPromptButton");
+
+    const progressText = document.getElementById("progressText");
+    const scoreText = document.getElementById("scoreText");
+    const progressBar = document.getElementById("progressBar");
+
+    const questionCategory = document.getElementById("questionCategory");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+
+    const resultHeadline = document.getElementById("resultHeadline");
+    const resultIntro = document.getElementById("resultIntro");
+    const finalScore = document.getElementById("finalScore");
+    const levelBadge = document.getElementById("levelBadge");
+    const recommendationsList = document.getElementById("recommendationsList");
+    const personalPrompt = document.getElementById("personalPrompt");
+    const copyStatus = document.getElementById("copyStatus");
+
+    /*
+      START QUIZZEN
+      Når deltageren klikker på start, skjuler vi forsiden og viser første spørgsmål.
+    */
+
+    startButton.addEventListener("click", startQuiz);
+    nextButton.addEventListener("click", goToNextQuestion);
+    restartButton.addEventListener("click", restartQuiz);
+    copyPromptButton.addEventListener("click", copyPrompt);
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      hasAnswered = false;
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      showQuestion();
+    }
+
+    /*
+      VIS SPØRGSMÅL
+      Denne funktion viser ét spørgsmål ad gangen og bygger svar-knapperne.
+    */
+
+    function showQuestion() {
+      const currentQuestion = quizData[currentQuestionIndex];
+      hasAnswered = false;
+
+      const questionNumber = currentQuestionIndex + 1;
+      const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+
+      progressText.textContent = `Spørgsmål ${questionNumber} af ${quizData.length}`;
+      scoreText.textContent = `${score} point`;
+      progressBar.style.width = `${progressPercent}%`;
+
+      questionCategory.textContent = currentQuestion.category;
+      questionText.textContent = currentQuestion.question;
+
+      feedbackBox.className = "feedback hidden";
+      feedbackBox.innerHTML = "";
+      nextButton.classList.add("hidden");
+
+      optionsContainer.innerHTML = "";
+
+      currentQuestion.options.forEach((option, optionIndex) => {
+        const button = document.createElement("button");
+        button.className = "option-button";
+        button.type = "button";
+        button.textContent = option.text;
+        button.addEventListener("click", () => chooseAnswer(option, optionIndex));
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    /*
+      VÆLG SVAR
+      Når deltageren vælger et svar, lægger vi point til og viser feedback.
+    */
+
+    function chooseAnswer(option, optionIndex) {
+      if (hasAnswered) return;
+
+      hasAnswered = true;
+      score += option.points;
+
+      const optionButtons = document.querySelectorAll(".option-button");
+
+      optionButtons.forEach((button) => {
+        button.disabled = true;
+      });
+
+      const selectedButton = optionButtons[optionIndex];
+
+      let feedbackType = "low";
+      let feedbackTitle = "Godt at opdage";
+
+      if (option.points === 2) {
+        feedbackType = "best";
+        feedbackTitle = "Stærkt svar";
+        selectedButton.classList.add("selected-best");
+      } else if (option.points === 1) {
+        feedbackType = "medium";
+        feedbackTitle = "Næsten der";
+        selectedButton.classList.add("selected-medium");
+      } else {
+        selectedButton.classList.add("selected-low");
+      }
+
+      feedbackBox.className = `feedback ${feedbackType}`;
+      feedbackBox.innerHTML = `
+        <strong>${feedbackTitle} · ${option.points} point</strong>
+        <span>${option.feedback}</span>
+      `;
+      feedbackBox.classList.remove("hidden");
+
+      scoreText.textContent = `${score} point`;
+      nextButton.textContent = currentQuestionIndex === quizData.length - 1
+        ? "Se mit resultat"
+        : "Næste spørgsmål";
+      nextButton.classList.remove("hidden");
+    }
+
+    /*
+      NÆSTE SPØRGSMÅL
+      Hvis der ikke er flere spørgsmål, går vi til resultatet.
+    */
+
+    function goToNextQuestion() {
+      if (!hasAnswered) return;
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    /*
+      RESULTAT
+      Her regner vi niveauet ud og viser anbefalinger og personlig prompt.
+    */
+
+    function getLevel(score) {
+      if (score <= 5) {
+        return {
+          title: "Nysgerrig nybegynder",
+          intro: "Du er i gang med at opdage, hvad AI-agenter kan gøre for dig. Dit vigtigste næste skridt er ikke at bygge stort, men at vælge én lille opgave, hvor AI kan hjælpe dig trygt og konkret.",
+          key: "beginner"
+        };
+      }
+
+      if (score <= 11) {
+        return {
+          title: "Praktisk prøver",
+          intro: "Du har godt fat i den praktiske brug af AI. Nu handler det om at gøre dine bedste eksperimenter til små gentagelige arbejdsgange, som du kan bruge igen og igen.",
+          key: "practical"
+        };
+      }
+
+      return {
+        title: "Agentisk hverdagsbygger",
+        intro: "Du arbejder allerede ret agentisk med AI. Du forstår, at AI ikke bare er et svarværktøj, men en makker, der kan hjælpe dig fra idé til handling, når du selv holder retningen.",
+        key: "builder"
+      };
+    }
+
+    function getRecommendations(levelKey) {
+      const recommendations = {
+        beginner: [
+          "Vælg én lavrisiko-opgave fra din hverdag, fx en mailkladde, en billedidé eller en lille plan.",
+          "Brug AI i tre tydelige trin: forklar opgaven, bed om et første forslag, og ret det bagefter med dine egne ord.",
+          "Aftal med dig selv, hvor mennesket altid skal godkende, før noget sendes, deles eller bruges."
+        ],
+        practical: [
+          "Vælg én arbejdsgang fra challengen, som du vil gentage hver uge i den næste måned.",
+          "Lav en lille tjekliste for, hvad AI må hjælpe med, og hvad du selv altid skal vurdere.",
+          "Bed ChatGPT eller Claude om at forbedre din arbejdsgang efter hver brug, så den bliver mere præcis over tid."
+        ],
+        builder: [
+          "Byg din næste mini-agent omkring et konkret mål, fx bedre opfølgning, mere ro i kalenderen eller hurtigere indholdsproduktion.",
+          "Tilføj faste stop undervejs, hvor du vurderer kvalitet, tone, data og næste handling.",
+          "Del din bedste arbejdsgang med andre i Futurescouts Premium, så flere kan bygge videre på den."
+        ]
+      };
+
+      return recommendations[levelKey];
+    }
+
+    function createPersonalPrompt(levelTitle, recommendations) {
+      return `Jeg har lige taget en quiz i AI Agent Challenge, og mit niveau blev: ${levelTitle}.
+
+Jeg vil gerne bruge resultatet til at tage et konkret næste skridt med AI i min hverdag.
+
+Mine tre anbefalinger var:
+1. ${recommendations[0]}
+2. ${recommendations[1]}
+3. ${recommendations[2]}
+
+Hjælp mig med at omsætte det til en enkel plan for de næste 7 dage.
+
+Planen skal være praktisk, realistisk og let at følge.
+Den skal indeholde:
+- én konkret AI-arbejdsgang, jeg kan afprøve
+- en lille tjekliste for, hvordan jeg holder mennesket i løkken
+- et forslag til en prompt, jeg kan bruge
+- et spørgsmål, der hjælper mig med at vurdere, om arbejdsgangen faktisk skaber værdi
+
+Skriv i et klart og jordnært sprog.`;
+    }
+
+    function showResult() {
+      const level = getLevel(score);
+      const recommendations = getRecommendations(level.key);
+      const prompt = createPersonalPrompt(level.title, recommendations);
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      progressBar.style.width = "100%";
+
+      resultHeadline.textContent = `Du er: ${level.title}`;
+      resultIntro.textContent = level.intro;
+      finalScore.textContent = `${score} / 16`;
+      levelBadge.textContent = level.title;
+      personalPrompt.value = prompt;
+      copyStatus.textContent = "";
+
+      recommendationsList.innerHTML = "";
+
+      recommendations.forEach((recommendation) => {
+        const li = document.createElement("li");
+        li.textContent = recommendation;
+        recommendationsList.appendChild(li);
+      });
+    }
+
+    /*
+      KOPIÉR PROMPT
+      Denne funktion kopierer prompten, så deltageren kan sætte den ind i ChatGPT.
+    */
+
+    async function copyPrompt() {
+      try {
+        await navigator.clipboard.writeText(personalPrompt.value);
+        copyStatus.textContent = "Prompten er kopieret.";
+      } catch (error) {
+        personalPrompt.select();
+        document.execCommand("copy");
+        copyStatus.textContent = "Prompten er kopieret.";
+      }
+    }
+
+    /*
+      START FORFRA
+      Denne funktion nulstiller quizzen og sender deltageren tilbage til forsiden.
+    */
+
+    function restartQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      hasAnswered = false;
+
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+
+      copyStatus.textContent = "";
+      progressBar.style.width = "0%";
+    }
+  </script>
+</body>
+</html>
